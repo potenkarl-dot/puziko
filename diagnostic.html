@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fff9ed">
+<title>Пузико — диагностика уведомлений</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff9ed;color:#382c21;font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:24px 16px 40px}h1{font-size:1.55rem;line-height:1.2;margin:5px 0 12px}p{margin:8px 0}
+.card{background:#fff;border:1px solid #e8dfcb;border-radius:20px;padding:18px;margin:16px 0}dl{margin:0}dt{font-weight:650;margin-top:12px}dt:first-child{margin-top:0}dd{margin:4px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}dd[data-status=good]{color:#217342}dd[data-status=bad]{color:#9e3f24}button{font:inherit;font-weight:650;width:100%;padding:13px;border:0;border-radius:13px;background:#ffe08b;color:#382c21;cursor:pointer;margin-top:10px}button.secondary{background:#f0eadd}button:disabled{opacity:.5;cursor:default}#result{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}.note{font-size:.92rem;color:#6b6255}a{color:#755100}
+</style>
+</head>
+<body><main>
+<h1>🍋 Диагностика чириков</h1>
+<p>Проверим, готов ли браузер показывать уведомления «Пузико».</p>
+<div class="card"><dl id="checks" aria-live="polite"></dl>
+<button id="refresh" class="secondary">Проверить заново</button>
+</div>
+<div class="card">
+<strong>Локальный тест</strong>
+<p>Уведомление создаётся прямо на телефоне, без OneSignal и Cloudflare. Проверь шторку уведомлений после нажатия.</p>
+<button id="test" disabled>Показать тестовый чирик</button>
+<p id="result" role="status"></p>
+</div>
+<p class="note">Страница не запрашивает новые разрешения, не меняет подписки и не передаёт результаты на сервер. Успешный локальный тест не доказывает доставку push через интернет.</p>
+<p><a href="./">Вернуться в «Пузико»</a></p>
+</main>
+<script>
+'use strict';
+const checks=document.getElementById('checks'), refresh=document.getElementById('refresh'), test=document.getElementById('test'), result=document.getElementById('result');
+let reg=null, busy=false;
+const expectedScope=new URL('/puziko/',location.origin).href;
+const permission=()=>('Notification' in window ? Notification.permission : 'unsupported');
+function row(label,value,status=''){
+ const dt=document.createElement('dt'),dd=document.createElement('dd');
+ dt.textContent=label;dd.textContent=String(value);dd.dataset.status=status;checks.append(dt,dd);
+}
+function formatSW(sw){return sw ? new URL(sw.scriptURL).pathname+' ('+sw.state+')' : 'нет';}
+function errName(e){return e && e.name ? e.name : 'ошибка';}
+async function inspect(){
+ if(busy)return;busy=true;refresh.disabled=true;test.disabled=true;reg=null;checks.replaceChildren();result.textContent='';
+ try {
+  row('Адрес страницы',location.origin+location.pathname);
+  row('Безопасное подключение',window.isSecureContext?'да':'нет',window.isSecureContext?'good':'bad');
+  const perm=permission();row('Разрешение уведомлений',perm,perm==='granted'?'good':'bad');
+  if(!('serviceWorker' in navigator)){row('Service Worker','API не поддерживается','bad');return;}
+  reg=await navigator.serviceWorker.getRegistration(location.href);
+  if(!reg){row('Регистрация Service Worker','не найдена для этой страницы','bad');return;}
+  row('Область действия',new URL(reg.scope).pathname,reg.scope===expectedScope?'good':'bad');
+  row('Активный Service Worker',formatSW(reg.active),reg.active && new URL(reg.active.scriptURL).pathname==='/puziko/OneSignalSDKWorker.js'?'good':'bad');
+  row('Worker, управляющий этой страницей',formatSW(navigator.serviceWorker.controller),navigator.serviceWorker.controller?'good':'bad');
+  row('Ожидает активации',formatSW(reg.waiting),reg.waiting?'bad':'');
+  if(reg.installing)row('Устанавливается',formatSW(reg.installing));
+  const others=await navigator.serviceWorker.getRegistrations();
+  row('Регистрации на этом сайте',others.map(r=>new URL(r.scope).pathname+' → '+formatSW(r.active)).join('\n')||'нет');
+  if(!reg.pushManager){row('Push API','не поддерживается','bad');}
+  else{
+   try{
+    const sub=await reg.pushManager.getSubscription();
+    row('Push-подписка браузера',sub?'есть':'нет',sub?'good':'bad');
+    if(sub){
+      row('Служба push',new URL(sub.endpoint).hostname);
+      row('Срок действия',sub.expirationTime===null?'не указан':new Date(sub.expirationTime).toLocaleString('ru-RU'));
+    }
+   }catch(e){row('Push-подписка','ошибка: '+errName(e),'bad');}
+  }
+ }catch(e){row('Диагностика','ошибка: '+errName(e),'bad');}
+ finally{busy=false;refresh.disabled=false;test.disabled=!(reg&&reg.active&&permission()==='granted'&&typeof reg.showNotification==='function');}
+}
+refresh.addEventListener('click',inspect);
+test.addEventListener('click',async()=>{
+ if(!reg||!reg.active||permission()!=='granted')return;
+ test.disabled=true; refresh.disabled=true;
+ try{
+  await reg.showNotification('Лимончик 🍋',{body:'Чирик! Это локальный тест на твоём телефоне.',tag:'puziko-diagnostic-local'});
+  result.textContent='Браузер принял локальное уведомление. Проверь, появилось ли оно в шторке. Если нет — тоже сообщи об этом.';
+ }catch(e){result.textContent='Локальный тест не выполнен: '+errName(e);}
+ finally{test.disabled=false;refresh.disabled=false;}
+});
+inspect();
+</script>
+</body></html>
