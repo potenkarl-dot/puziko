@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#fff9ed">
+<title>Пузико — проверка и обновление</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff9ed;color:#382c21;font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:24px 16px 40px}h1{font-size:1.55rem;line-height:1.2;margin:5px 0 12px}h2{font-size:1.1rem;margin:0 0 8px}p{margin:8px 0}
+.card{background:#fff;border:1px solid #e8dfcb;border-radius:20px;padding:18px;margin:16px 0}dl{margin:0}dt{font-weight:650;margin-top:12px}dt:first-child{margin-top:0}dd{margin:4px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}dd[data-status=good]{color:#217342}dd[data-status=bad]{color:#9e3f24}
+ul{list-style:none;padding:0;margin:8px 0}li{padding:8px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}li:last-child{border:0}
+button{font:inherit;font-weight:650;width:100%;padding:13px;border:0;border-radius:13px;background:#ffe08b;color:#382c21;cursor:pointer;margin-top:10px}button.secondary{background:#f0eadd}button:disabled{opacity:.5;cursor:default}#result{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}.note{font-size:.92rem;color:#6b6255}a{color:#755100}
+</style></head>
+<body><main>
+<h1>🍋 Обновление чириков</h1>
+<p>Проверим, все ли файлы доступны и удаётся ли установить новый Service Worker.</p>
+<div class="card"><h2>Состояние на телефоне</h2><dl id="status" aria-live="polite"></dl></div>
+<div class="card"><h2>Файлы на GitHub Pages</h2><ul id="files" aria-live="polite"></ul><button id="check" class="secondary">Проверить заново</button></div>
+<div class="card"><h2>Обновить Service Worker</h2>
+<p>Кнопка обновляет существующую регистрацию с областью /puziko/. Она не удаляет данные сайта и не отписывает от уведомлений.</p>
+<button id="update" disabled>Обновить воркер</button><p id="result" role="status"></p></div>
+<p class="note">После обновления открой «Пузико», проверь статус подписки и повтори ручной тест в OneSignal. Снимок этой страницы можно прислать Кирюше: токены, ключи и ID подписок на ней не отображаются.</p>
+<p><a href="./">Вернуться в «Пузико»</a></p>
+</main><script>
+'use strict';
+const base=new URL('/puziko/', location.origin);
+const expected=new URL('OneSignalSDKWorker.js',base);
+const status=document.getElementById('status'), files=document.getElementById('files'), check=document.getElementById('check'), update=document.getElementById('update'), result=document.getElementById('result');
+const allowed=location.origin==='https://potenkarl-dot.github.io'&&location.pathname.startsWith('/puziko/')&&isSecureContext&&'serviceWorker' in navigator;
+const assets=['','index.html','style.css','app.js?v=3','bird.png','icon.png','icon-192.png','manifest.webmanifest','sw.js','OneSignalSDKWorker.js'];
+let busy=false;
+function row(label,value,kind=''){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=String(value);dd.dataset.status=kind;status.append(dt,dd)}
+function worker(w){return w?new URL(w.scriptURL).pathname+' ('+w.state+')':'нет'}
+function correct(w){return Boolean(w&&new URL(w.scriptURL).origin===base.origin&&new URL(w.scriptURL).pathname===expected.pathname&&w.state==='activated')}
+function errorText(e){return String(e?.name||'Ошибка')+': '+String(e?.message||'без подробностей')}
+async function registration(){const r=await navigator.serviceWorker.getRegistration(base.href);return r?.scope===base.href?r:null}
+async function inspect(){
+ status.replaceChildren();
+ row('Разрешение',('Notification' in window)?Notification.permission:'API недоступен');
+ if(!allowed){row('Адрес','Открой эту страницу на опубликованном сайте /puziko/.','bad');return}
+ try{
+ const r=await registration();row('Активный воркер',worker(r?.active),correct(r?.active)?'good':'bad');
+ row('Ожидает активации',worker(r?.waiting));row('Устанавливается',worker(r?.installing));
+ row('Управляет страницей',worker(navigator.serviceWorker.controller));
+ const sub=r?.pushManager?await r.pushManager.getSubscription():null;
+ row('Push-подписка',sub?'есть':'нет',sub?'good':'bad');
+ }catch(e){row('Ошибка',errorText(e),'bad')}
+}
+async function verifyFile(path){
+ const u=new URL(path,base);u.searchParams.set('_puziko_check',String(Date.now()));
+ const abort=new AbortController();const timeout=setTimeout(()=>abort.abort(),9000);
+ try{
+ const r=await fetch(u,{cache:'no-store',signal:abort.signal});
+ if(!r.ok)return '❌ HTTP '+r.status;
+ const type=r.headers.get('content-type')||'';
+ if(path==='sw.js'||path==='OneSignalSDKWorker.js'||path.startsWith('app.js')){
+ if(!/javascript|ecmascript/.test(type))return '⚠️ неожиданный Content-Type: '+(type||'не указан');
+ const body=await r.text();
+ if(path==='sw.js'&&!body.includes("importScripts('/puziko/OneSignalSDKWorker.js')")&&!body.includes('OneSignalSDK.sw.js'))return '⚠️ нет ожидаемого импорта OneSignal';
+ if(path==='OneSignalSDKWorker.js'&&!body.includes('OneSignalSDK.sw.js'))return '⚠️ нет ожидаемого импорта SDK';
+ if(path.startsWith('app.js')&&!body.includes('OneSignal.init'))return '⚠️ не найден OneSignal.init';
+ }else if(path===''||path==='index.html'){
+ const body=await r.text();if(!body.includes('OneSignalSDK.page.js'))return '⚠️ не найдено подключение SDK';
+ }else if(path.endsWith('.png')&&!type.startsWith('image/'))return '⚠️ неожиданный тип файла: '+type;
+ return '✅ HTTP '+r.status;
+ }catch(e){return '❌ '+errorText(e)}finally{clearTimeout(timeout)}
+}
+async function scan(){
+ if(busy)return;busy=true;check.disabled=update.disabled=true;result.textContent='';
+ await inspect();files.replaceChildren();
+ if(allowed){const rows=assets.map(path=>{const li=document.createElement('li');li.textContent=(path||'/puziko/')+' — проверяется…';files.append(li);return li});
+ await Promise.all(assets.map(async(path,i)=>{rows[i].textContent=(path||'/puziko/')+' — '+await verifyFile(path)}))}
+ busy=false;check.disabled=false;update.disabled=!allowed;
+}
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function repair(){
+ if(!allowed||busy)return;busy=true;check.disabled=update.disabled=true;
+ result.textContent='Запрашиваю обновление…';
+ try{
+ const before=await registration();
+ if(!before){result.textContent='Регистрация /puziko/ не найдена. Сначала открой основное приложение.';return}
+ const wasCurrent=correct(before.active);
+ const oldSub=before.pushManager?await before.pushManager.getSubscription():null;
+ // Replace/update the same exact scope only. Never unregister or call unsubscribe.
+ const r=await navigator.serviceWorker.register(expected.href,{scope:base.href,updateViaCache:'none'});
+ if(r.scope!==base.href)throw new Error('Неожиданная область регистрации');
+ if(wasCurrent&&!r.installing&&!r.waiting)await r.update();
+ let observed=r.installing||r.waiting;
+ for(let i=0;i<60;i++){
+ const current=await registration();
+ if(correct(current?.active)&&!current.installing&&!current.waiting){
+ const newSub=current.pushManager?await current.pushManager.getSubscription():null;
+ const subNote=oldSub?(newSub&&newSub.endpoint===oldSub.endpoint?'Прежняя push-подписка сохранилась.':newSub?'Push-подписка изменилась: проверь ID в «Пузико».':'Push-подписка не найдена: проверь состояние в «Пузико».'):(newSub?'Push-подписка есть.':'Push-подписки нет.');
+ result.textContent='✅ Новый воркер активен. '+subNote+' Обнови основное приложение и повтори тест OneSignal.';
+ return;
+ }
+ observed=current?.installing||current?.waiting||observed;
+ if(observed?.state==='redundant'){result.textContent='❌ Новый воркер был отклонён браузером (redundant). Пришли этот результат и список файлов.';return}
+ result.textContent='Ожидаю активации: '+worker(current?.installing||current?.waiting||current?.active);
+ await pause(500);
+ }
+ result.textContent='⚠️ Воркер не активировался за 30 секунд. Пришли результат и список файлов.';
+ }catch(e){result.textContent='❌ Не удалось обновить: '+errorText(e)}
+ finally{await inspect();busy=false;check.disabled=false;update.disabled=!allowed}
+}
+check.addEventListener('click',scan);update.addEventListener('click',repair);
+scan();
+</script></body></html>
