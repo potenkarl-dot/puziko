@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff9ed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Пузико — уютное место для тебя</title>
+<meta name="description" content="Лимончик рядом — чуточку любви в каждом дне.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<header>
+  <a class="brand" href="#home" aria-label="На главную"><span class="brandmark">♡</span><span>пузико<span class="branddot">.</span></span></a>
+  <button class="settings-btn" id="settingsTop" aria-label="Настройки">⚙</button>
+</header>
+<main id="main">
+<section class="page active" id="home">
+  <div class="date" id="dateLabel"></div>
+  <section class="hero">
+    <div class="hero-text">
+      <div class="eyebrow"><span class="lemon-mark" aria-hidden="true">🍋</span> Твой Лимончик</div>
+      <h1 id="greeting">Привет, солнышко!</h1>
+      <p>Пора добавить в этот день чуточку заботы.</p>
+    </div>
+    <div class="bird-scene">
+      <span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3" aria-hidden="true">☀</span>
+      <div class="bird-glow"></div><div class="shadow"></div>
+      <button class="bird-button" id="birdButton" aria-label="Погладить Лимончика"><img class="bird" src="bird.png" alt="Лимончик — пухленькая жёлтая корелла" draggable="false"></button>
+      <div class="speech" id="speech">Чирик! Лимончик рядом ♡</div>
+    </div>
+  </section>
+  <section class="meal-card">
+    <div class="meal-head"><div class="tile-icon food">🍽️</div><div><div class="small-label" id="mealLabel">ЛИМОНЧИК НАПОМИНАЕТ</div><h2 id="mealTitle">Как твоё пузико?</h2></div></div>
+    <p id="mealText">Если проголодалась, найди что-нибудь вкусное. Ты заслуживаешь заботы!</p>
+    <div class="meal-actions"><button class="primary" id="ateBtn">Я покушала <span>♡</span></button><button class="secondary" id="laterBtn">Чуть позже</button></div>
+  </section>
+  <div class="quick-grid">
+    <button class="quick hug" id="hugBtn"><span class="quick-emoji">🫂</span><span class="quick-title">Обнимашки</span><span class="quick-sub">Когда нужно тепло</span></button>
+    <button class="quick gift" id="giftBtn"><span class="quick-emoji">🎁</span><span class="quick-title">Сюрприз</span><span class="quick-sub">От Лимончика</span></button>
+  </div>
+  <section class="note"><span class="note-icon">💌</span><div><div class="small-label">ЛИМОННАЯ ДОЗА ЛЮБВИ</div><p id="dailyQuote">Не забывай, что ты очень-очень любима.</p></div></section>
+</section>
+<section class="page" id="messages">
+  <div class="section-head"><div class="eyebrow">♡ Немного тепла</div><h1>Послания</h1><p>Открывай, когда хочется улыбнуться.</p></div>
+  <div class="message-card featured"><span class="message-emoji">💛</span><div class="small-label">ПИСЬМО ДНЯ</div><h2 id="messageOfDay"></h2><button class="text-btn" id="anotherMsg">Ещё одно послание</button></div>
+  <div id="received" class="message-card hidden"><span class="message-emoji">💌</span><div class="small-label">ЛИЧНОЕ ПОСЛАНИЕ</div><h2 id="receivedText"></h2><button class="text-btn" id="dismissReceived">Закрыть послание</button></div>
+  <section class="panel"><div class="meal-head"><div class="tile-icon love">✉</div><div><h2>Отправить любовь</h2><p>Создай послание и отправь ссылку в мессенджере.</p></div></div><label for="messageInput">Твои слова</label><textarea id="messageInput" maxlength="400" placeholder="Например, я очень тебя люблю..."></textarea><button class="primary" id="shareBtn">Поделиться посланием ♡</button><p class="hint">В этой версии сообщения передаются ссылкой, не автоматически.</p></section>
+</section>
+<section class="page" id="settings">
+  <div class="section-head"><div class="eyebrow">Всё в твоём ритме</div><h1>Настройки</h1><p>Пусть забота будет приятной, а не навязчивой.</p></div>
+  <section class="panel"><h2>Как тебя называть?</h2><label for="nickname">Ласковое имя</label><input id="nickname" maxlength="32" placeholder="Солнышко"><button class="primary" id="saveName">Сохранить</button></section>
+  <section class="panel"><div class="setting-row"><div><h2>Напоминания о еде</h2><p>Лимончик напомнит в удобное время.</p></div><label class="switch" aria-label="Напоминания о еде"><input type="checkbox" id="reminderToggle"><span></span></label></div>
+  <div class="time-row"><label for="breakfast">Завтрак</label><input type="time" id="breakfast" value="09:00"></div>
+  <div class="time-row"><label for="lunch">Обед</label><input type="time" id="lunch" value="13:00"></div>
+  <div class="time-row"><label for="dinner">Ужин</label><input type="time" id="dinner" value="19:00"></div>
+  <button class="secondary wide" id="testNotif">Проверить чирик от Лимончика 🍋</button>
+  <p class="hint">В этой демоверсии напоминания работают, когда «Пузико» открыто. Фоновые push-уведомления пока не подключены.</p></section>
+  <section class="panel"><h2>На главный экран</h2><p>На iPhone открой в Safari, нажми «Поделиться» и «На экран Домой». На Android в Chrome открой меню ⋮ и выбери «Добавить на главный экран» или «Установить приложение».</p></section>
+</section>
+</main>
+<nav class="nav" aria-label="Навигация">
+<button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span>Главная</span></button>
+<button class="nav-item" data-page="messages"><span class="nav-icon">♡</span><span>Послания</span></button>
+<button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span>Настройки</span></button>
+</nav>
+</div>
+<div class="modal-backdrop hidden" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="Закрыть">×</button><div class="modal-emoji" id="modalEmoji"></div><h2 id="modalTitle"></h2><p id="modalText"></p><button class="primary" id="modalOk">Обнимаю ♡</button></section></div>
+<div class="toast hidden" role="status" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
