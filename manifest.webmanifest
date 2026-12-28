@@ -1,1 +1,26 @@
-{"name":"Пузико","short_name":"Пузико","lang":"ru","description":"Лимончик рядом — чуточку любви в каждом дне.","start_url":"./","scope":"./","display":"standalone","background_color":"#fff9ed","theme_color":"#fff9ed","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{
+  "name": "Пузико",
+  "short_name": "Пузико",
+  "lang": "ru",
+  "description": "Лимончик рядом — чуточку любви в каждом дне.",
+  "start_url": "/puziko/",
+  "scope": "/puziko/",
+  "display": "standalone",
+  "background_color": "#fff9ed",
+  "theme_color": "#fff9ed",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "/puziko/"
+}

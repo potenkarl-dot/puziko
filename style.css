@@ -54,3 +54,12 @@ input:not([type=checkbox]),textarea{width:100%;padding:12px;border:1px solid var
 .lemon-mark{display:grid;place-items:center;flex-shrink:0;width:25px;height:25px;background:#fff9dc;border:1px solid #e8c86a;border-radius:50%;font-size:15px;line-height:1}
 .hero{background:linear-gradient(145deg,#fff3bf 0%,#ffe8a0 60%,#ffdfa0 100%)}
 .speech{white-space:normal;text-align:center;width:max-content;max-width:95%;line-height:1.35}
+
+/* Push settings — same warm design. */
+.push-status{margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:#fff9ed;font-size:14px;line-height:1.55;color:#715d43;overflow-wrap:anywhere;white-space:pre-line}
+.push-status[data-status="ok"]{background:#edf1de;border-color:#d6dfb9;color:#52613a}
+.push-status[data-status="warning"]{background:#fff0d6;border-color:#ebce93}
+.push-details{margin-top:12px;color:#846a46;font-size:14px}
+.push-details summary{cursor:pointer;font-weight:650;padding:9px 0}
+.push-details input{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+button:disabled,input:disabled{opacity:.55;cursor:not-allowed}

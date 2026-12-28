@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#fff9ed">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -12,6 +12,8 @@
 <title>Пузико — уютное место для тебя</title>
 <meta name="description" content="Лимончик рядом — чуточку любви в каждом дне.">
 <link rel="stylesheet" href="style.css">
+<script>window.OneSignalDeferred = window.OneSignalDeferred || [];</script>
+<script id="onesignalSDK" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
 <body>
 <div class="shell">
@@ -59,8 +61,16 @@
   <div class="time-row"><label for="breakfast">Завтрак</label><input type="time" id="breakfast" value="09:00"></div>
   <div class="time-row"><label for="lunch">Обед</label><input type="time" id="lunch" value="13:00"></div>
   <div class="time-row"><label for="dinner">Ужин</label><input type="time" id="dinner" value="19:00"></div>
+  <button class="primary" id="saveSchedule">Сохранить расписание ♡</button>
   <button class="secondary wide" id="testNotif">Проверить чирик от Лимончика 🍋</button>
-  <p class="hint">В этой демоверсии напоминания работают, когда «Пузико» открыто. Фоновые push-уведомления пока не подключены.</p></section>
+  <div class="push-status" id="pushStatus" role="status" aria-live="polite">Лимончик подключается…</div>
+  <details class="push-details hidden" id="pushDetails">
+    <summary>Подключение для Кирюши</summary>
+    <p>OneSignal User ID (скопируй для настройки сервера):</p>
+    <input id="pushUserId" readonly aria-label="OneSignal User ID">
+    <button class="secondary wide" id="copyUserId">Скопировать ID</button>
+    <p class="hint">Часовой пояс: <span id="pushTimezone"></span></p>
+  </details></section>
   <section class="panel"><h2>На главный экран</h2><p>На iPhone открой в Safari, нажми «Поделиться» и «На экран Домой». На Android в Chrome открой меню ⋮ и выбери «Добавить на главный экран» или «Установить приложение».</p></section>
 </section>
 </main>
@@ -72,6 +82,6 @@
 </div>
 <div class="modal-backdrop hidden" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="Закрыть">×</button><div class="modal-emoji" id="modalEmoji"></div><h2 id="modalTitle"></h2><p id="modalText"></p><button class="primary" id="modalOk">Обнимаю ♡</button></section></div>
 <div class="toast hidden" role="status" id="toast"></div>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
