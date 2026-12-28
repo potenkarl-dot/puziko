@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <title>Пузико — уютное место для тебя</title>
 <meta name="description" content="Лимончик рядом — чуточку любви в каждом дне.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 <script>window.OneSignalDeferred = window.OneSignalDeferred || [];</script>
 <script id="onesignalSDK" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
@@ -27,26 +27,36 @@
   <section class="hero">
     <div class="hero-text">
       <div class="eyebrow"><span class="lemon-mark" aria-hidden="true">🍋</span> Твой Лимончик</div>
-      <h1 id="greeting">Привет, солнышко!</h1>
-      <p>Пора добавить в этот день чуточку заботы.</p>
+      <h1 id="greeting">Привет, Нюся!</h1>
+      <p id="heroLine">Лимончик докладывает: всё под контролем. Почти.</p>
     </div>
     <div class="bird-scene">
       <span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3" aria-hidden="true">☀</span>
       <div class="bird-glow"></div><div class="shadow"></div>
-      <button class="bird-button" id="birdButton" aria-label="Погладить Лимончика"><img class="bird" src="bird.png" alt="Лимончик — пухленькая жёлтая корелла" draggable="false"></button>
-      <div class="speech" id="speech">Чирик! Лимончик рядом ♡</div>
+      <button class="bird-button" id="birdButton" aria-label="Поговорить с Лимончиком"><img class="bird" src="bird.png" alt="Лимончик — пухленькая жёлтая корелла" draggable="false"></button>
+      <div class="speech" id="speech">Чирик. Инспекция пузика началась.</div>
     </div>
   </section>
   <section class="meal-card">
     <div class="meal-head"><div class="tile-icon food">🍽️</div><div><div class="small-label" id="mealLabel">ЛИМОНЧИК НАПОМИНАЕТ</div><h2 id="mealTitle">Как твоё пузико?</h2></div></div>
-    <p id="mealText">Если проголодалась, найди что-нибудь вкусное. Ты заслуживаешь заботы!</p>
+    <p id="mealText">Дела подождут. Если хочется кушать, пора на вкусный перерыв.</p>
     <div class="meal-actions"><button class="primary" id="ateBtn">Я покушала <span>♡</span></button><button class="secondary" id="laterBtn">Чуть позже</button></div>
   </section>
+  <section class="meme-card" aria-label="Звериные мемы">
+    <div class="meme-head"><h2>Звериный вайб</h2><button class="meme-next" id="nextMeme" type="button" aria-label="Следующий мем">Ещё мем <span aria-hidden="true">↻</span></button></div>
+    <div class="meme-body" aria-live="polite">
+      <div class="meme-art" id="memeArt" data-meme="0" role="img" aria-label="Кот с булочкой">
+        <span class="meme-fallback" id="memeFallback" aria-hidden="true">🐱</span>
+        <img id="memeSprite" src="meme-stickers.png" alt="" aria-hidden="true" draggable="false">
+      </div>
+      <p class="meme-caption" id="memeCaption">Когда сказали «пять минут» и принесли булочку через полчаса.</p>
+    </div>
+  </section>
   <div class="quick-grid">
-    <button class="quick hug" id="hugBtn"><span class="quick-emoji">🫂</span><span class="quick-title">Обнимашки</span><span class="quick-sub">Когда нужно тепло</span></button>
-    <button class="quick gift" id="giftBtn"><span class="quick-emoji">🎁</span><span class="quick-title">Сюрприз</span><span class="quick-sub">От Лимончика</span></button>
+    <button class="quick hug" id="hugBtn"><span class="quick-emoji">🫂</span><span class="quick-title">Обнимашки</span><span class="quick-sub">Перезагрузка</span></button>
+    <button class="quick gift" id="giftBtn"><span class="quick-emoji">🎁</span><span class="quick-title">Сюрприз</span><span class="quick-sub">Рандом от птицы</span></button>
   </div>
-  <section class="note"><span class="note-icon">💌</span><div><div class="small-label">ЛИМОННАЯ ДОЗА ЛЮБВИ</div><p id="dailyQuote">Не забывай, что ты очень-очень любима.</p></div></section>
+  <section class="note"><div class="note-copy"><div class="small-label">МЫСЛЬ ОТ ЛИМОНЧИКА</div><p id="dailyQuote" aria-live="polite">Если что, птица на твоей стороне.</p></div><button id="nextQuote" class="quote-next" type="button" aria-label="Другая фраза">↻</button></section>
 </section>
 <section class="page" id="messages">
   <div class="section-head"><div class="eyebrow">♡ Немного тепла</div><h1>Послания</h1><p>Открывай, когда хочется улыбнуться.</p></div>
@@ -54,9 +64,51 @@
   <div id="received" class="message-card hidden"><span class="message-emoji">💌</span><div class="small-label">ЛИЧНОЕ ПОСЛАНИЕ</div><h2 id="receivedText"></h2><button class="text-btn" id="dismissReceived">Закрыть послание</button></div>
   <section class="panel"><div class="meal-head"><div class="tile-icon love">✉</div><div><h2>Отправить любовь</h2><p>Создай послание и отправь ссылку в мессенджере.</p></div></div><label for="messageInput">Твои слова</label><textarea id="messageInput" maxlength="400" placeholder="Например, я очень тебя люблю..."></textarea><button class="primary" id="shareBtn">Поделиться посланием ♡</button><p class="hint">В этой версии сообщения передаются ссылкой, не автоматически.</p></section>
 </section>
+<section class="page" id="games">
+  <div class="section-head mj-heading">
+    <div><h1>Лимонный маджонг</h1><p>Собирай пары. Птица наблюдает, но не судит.</p></div>
+    <div class="mj-hero-lemon" aria-hidden="true">🍋</div>
+  </div>
+  <div class="mj-difficulty" role="group" aria-label="Сложность">
+    <button type="button" class="mj-level" data-level="easy" aria-pressed="true">Лёгкий</button>
+    <button type="button" class="mj-level" data-level="medium" aria-pressed="false">Средний</button>
+    <button type="button" class="mj-level" data-level="hard" aria-pressed="false">Сложный</button>
+  </div>
+  <div class="mj-play">
+    <div class="mj-stats">
+      <div><span>Осталось пар</span><strong id="mjPairs">—</strong></div>
+      <div><span>Время</span><strong id="mjTime">0:00</strong></div>
+      <div><span>Рекорд</span><strong id="mjBest">—</strong></div>
+    </div>
+    <div class="mj-progress" aria-hidden="true"><div id="mjProgress"></div></div>
+    <div class="mj-board-frame">
+      <div id="mjBoard" class="mj-board" role="group" aria-label="Игровое поле"></div>
+      <div id="mjVictory" class="mj-victory hidden">
+        <div class="mj-victory-art" aria-hidden="true">🐹</div>
+        <h2>Победа!</h2>
+        <p id="mjVictoryText">Птица аплодирует крылышками.</p>
+        <button type="button" class="primary" id="mjAgain">Ещё партия</button>
+      </div>
+    </div>
+    <p id="mjStatus" class="mj-status" role="status" aria-live="polite">Нажми на две одинаковые свободные плитки.</p>
+    <div class="mj-actions">
+      <button type="button" id="mjUndo" class="mj-action"><span aria-hidden="true">↶</span>Отмена</button>
+      <button type="button" id="mjHint" class="mj-action"><span aria-hidden="true">💡</span>Подсказка</button>
+      <button type="button" id="mjShuffle" class="mj-action"><span aria-hidden="true">⤨</span>Смешать</button>
+    </div>
+  </div>
+  <div class="mj-footer">
+    <button type="button" id="mjNew" class="secondary wide">Новая партия <span aria-hidden="true">↻</span></button>
+    <p id="mjWins">Побед: 0</p>
+  </div>
+  <details class="mj-rules"><summary>Как играть?</summary>
+    <p>Выбери две одинаковые плитки. Свободна та, которую ничего не перекрывает сверху и у которой открыт хотя бы один бок — левый или правый.</p>
+    <p>Если пары закончились, можно отменить ход или перемешать оставшиеся плитки. Партия и рекорды сохраняются на этом устройстве. Таймер останавливается, когда ты уходишь с экрана игры.</p>
+  </details>
+</section>
 <section class="page" id="settings">
   <div class="section-head"><div class="eyebrow">Всё в твоём ритме</div><h1>Настройки</h1><p>Пусть забота будет приятной, а не навязчивой.</p></div>
-  <section class="panel"><h2>Как тебя называть?</h2><label for="nickname">Ласковое имя</label><input id="nickname" maxlength="32" placeholder="Солнышко"><button class="primary" id="saveName">Сохранить</button></section>
+  <section class="panel"><h2>Как тебя называть?</h2><label for="nickname">Имя</label><input id="nickname" maxlength="32" placeholder="Нюся"><button class="primary" id="saveName">Сохранить</button></section>
   <section class="panel"><div class="setting-row"><div><h2>Напоминания о еде</h2><p>Лимончик напомнит в удобное время.</p></div><label class="switch" aria-label="Напоминания о еде"><input type="checkbox" id="reminderToggle"><span></span></label></div>
   <div class="time-row"><label for="breakfast">Завтрак</label><input type="time" id="breakfast" value="09:00"></div>
   <div class="time-row"><label for="lunch">Обед</label><input type="time" id="lunch" value="13:00"></div>
@@ -77,11 +129,13 @@
 <nav class="nav" aria-label="Навигация">
 <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span>Главная</span></button>
 <button class="nav-item" data-page="messages"><span class="nav-icon">♡</span><span>Послания</span></button>
+<button class="nav-item" data-page="games"><span class="nav-icon game-nav-icon" aria-hidden="true">♟</span><span>Игры</span></button>
 <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span>Настройки</span></button>
 </nav>
 </div>
 <div class="modal-backdrop hidden" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="Закрыть">×</button><div class="modal-emoji" id="modalEmoji"></div><h2 id="modalTitle"></h2><p id="modalText"></p><button class="primary" id="modalOk">Обнимаю ♡</button></section></div>
 <div class="toast hidden" role="status" id="toast"></div>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=5"></script>
+<script src="mahjong.js?v=5" defer></script>
 </body>
 </html>

@@ -2,19 +2,22 @@
  * this code handles only the app's offline cache. Do not register another SW. */
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 
-const PUZIKO_CACHE = 'puziko-v3-push';
+const PUZIKO_CACHE = 'puziko-v5-mahjong';
 const PUZIKO_BASE = new URL('/puziko/', self.location.origin);
-const PUZIKO_ASSETS = [
-  '', 'index.html', 'style.css', 'app.js?v=3',
-  'bird.png', 'icon.png', 'icon-192.png', 'manifest.webmanifest'
-].map(path => new URL(path, PUZIKO_BASE).href);
+// The shell is installed atomically. Missing images must never block push.
+const PUZIKO_CORE = ['', 'index.html', 'style.css?v=5', 'app.js?v=5', 'mahjong.js?v=5', 'manifest.webmanifest']
+  .map(path => new URL(path, PUZIKO_BASE).href);
+const PUZIKO_OPTIONAL = ['bird.png', 'icon.png', 'icon-192.png', 'meme-stickers.png']
+  .map(path => new URL(path, PUZIKO_BASE).href);
+const PUZIKO_ASSETS = [...PUZIKO_CORE, ...PUZIKO_OPTIONAL];
 const PUZIKO_URLS = new Set(PUZIKO_ASSETS);
 const PUZIKO_HOME = new URL('index.html', PUZIKO_BASE).href;
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(PUZIKO_CACHE);
-    await cache.addAll(PUZIKO_ASSETS.map(url => new Request(url, {cache:'reload'})));
+    await cache.addAll(PUZIKO_CORE.map(url => new Request(url, {cache:'reload'})));
+    await Promise.allSettled(PUZIKO_OPTIONAL.map(url => cache.add(new Request(url, {cache:'reload'}))));
     await self.skipWaiting();
   })());
 });

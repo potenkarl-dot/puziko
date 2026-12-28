@@ -63,3 +63,69 @@ input:not([type=checkbox]),textarea{width:100%;padding:12px;border:1px solid var
 .push-details summary{cursor:pointer;font-weight:650;padding:9px 0}
 .push-details input{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
 button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
+
+/* Original animal reaction stickers and quick rotating thoughts. */
+.meme-card{background:#f3ecdf;border:1px solid #e6d8bf;border-radius:24px;padding:17px;margin-top:16px;box-shadow:var(--shadow)}
+.meme-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.meme-head h2{font-size:19px}
+.meme-next{flex-shrink:0;background:#fffaf0;border:1px solid #e6d8bf;color:#735d3d;border-radius:12px;padding:8px 11px;font-size:13px;font-weight:720;min-height:44px}
+.meme-next span{font-size:17px;margin-left:3px}
+.meme-body{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr);align-items:center;gap:13px}
+.meme-art{width:100%;aspect-ratio:1;position:relative;overflow:hidden;border-radius:19px;background:#fff8e9;isolation:isolate}
+.meme-art[data-meme="1"]{background:#e8eddb}.meme-art[data-meme="2"]{background:#ffead3}.meme-art[data-meme="3"]{background:#e8ece1}
+.meme-art img{position:absolute;display:block;width:200%;height:200%;max-width:none;object-fit:fill;left:0;top:0}
+.meme-art[data-meme="1"] img{left:-100%}.meme-art[data-meme="2"] img{top:-100%}.meme-art[data-meme="3"] img{left:-100%;top:-100%}
+.meme-fallback{display:none;position:absolute;inset:0;place-items:center;font-size:clamp(54px,19vw,84px)}
+.meme-art.no-image .meme-fallback{display:grid}.meme-art.no-image img{display:none}
+.meme-caption{font-size:clamp(15px,4.4vw,20px);line-height:1.35;font-weight:780;letter-spacing:-.3px;color:var(--ink);overflow-wrap:anywhere}
+.note-copy{flex:1;min-width:0}.note p{font-family:inherit;font-style:normal;line-height:1.45}
+.quote-next{width:44px;height:44px;flex-shrink:0;border-radius:13px;border:1px solid var(--border);background:#fffaf0;font-size:24px;line-height:1;color:#85653c}
+#greeting{overflow-wrap:anywhere}
+@media(max-width:350px){.meme-card{padding:13px}.meme-body{gap:9px}.meme-head h2{font-size:17px}.meme-next{font-size:12px;padding:8px}.meme-caption{font-size:14px}}
+
+/* Lemon mahjong — standalone local game, shared Puziko design. */
+.mj-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:3px;margin-bottom:12px}
+.mj-heading h1{font-size:clamp(27px,6.1vw,35px);margin-top:0}.mj-heading p{font-size:14px;line-height:1.45}
+.mj-hero-lemon{font-size:39px;display:grid;place-items:center;flex:0 0 62px;height:62px;background:#ffe8a3;border:1px solid #ebcd79;border-radius:22px;transform:rotate(7deg);box-shadow:0 4px 0 #e8cc8a55}
+.mj-difficulty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;border:1px solid var(--border);padding:4px;background:#eee3cf;border-radius:15px;margin-bottom:12px}
+.mj-level{min-height:44px;background:transparent;border-radius:11px;font-size:13px;font-weight:720;color:#766249;padding:6px 2px}
+.mj-level[aria-pressed=true]{background:#fffaf0;color:#624c2e;box-shadow:0 2px 6px #80683c22}
+.mj-play{background:#fffdf9;border:1px solid var(--border);border-radius:24px;padding:12px;box-shadow:var(--shadow)}
+.mj-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:10px;text-align:center}
+.mj-stats>div{display:grid;gap:2px;align-content:center;min-height:47px}
+.mj-stats>div+div{border-left:1px solid #eee2cd}
+.mj-stats span{color:var(--muted);font-size:11px;font-weight:650}
+.mj-stats strong{font-size:21px;font-variant-numeric:tabular-nums;line-height:1.1}
+.mj-progress{height:5px;border-radius:5px;background:#e7e8d8;margin:0 1px 12px;overflow:hidden}
+.mj-progress>div{height:100%;width:0;background:#94a469;border-radius:5px;transition:width .25s ease}
+.mj-board-frame{position:relative;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#e8ead7 0%,#d1dcc0 100%);border:1px solid #c7d0b1;border-radius:18px;padding:16px 7px 12px;overflow:hidden}
+.mj-board{position:relative;width:100%;max-width:440px;aspect-ratio:var(--mj-ratio,1.2);isolation:isolate;margin:4px auto;touch-action:manipulation}
+.mj-tile{position:absolute;display:grid;place-items:center;background:linear-gradient(160deg,#fffdfa 0%,#fff5d8 100%);border:1px solid #c5ac79;border-bottom:3px solid #b39864;border-radius:6px;box-shadow:1px 2px 1px #52603b44;padding:0;touch-action:manipulation;isolation:isolate;line-height:1;color:#45392d;width:calc(var(--mj-w) - 2px);height:calc(var(--mj-h) - 2px);left:calc(var(--mj-x) + var(--mj-offset-x));top:calc(var(--mj-y) + var(--mj-offset-y));z-index:var(--mj-z);transition:background .12s,filter .12s,opacity .12s}
+.mj-tile.is-blocked{background:#e5e0c8;border-color:#b4ad91;border-bottom-color:#b0a585;filter:saturate(.57);cursor:default}
+.mj-tile.is-blocked .mj-face{opacity:.68}
+.mj-tile.is-selected{background:#ffdf75;border-color:#b77f20;border-bottom-color:#ae7c24;outline:2px solid #c08a28;outline-offset:0;box-shadow:0 0 0 3px #fff3a7}
+.mj-tile.is-hinted{background:#e8f2bf;border-color:#6f873e;border-bottom-color:#6c823a;outline:2px dashed #52702b;outline-offset:-2px;animation:mj-pulse 1.15s ease-in-out infinite}
+.mj-tile.is-removed{display:none}
+.mj-tile:active{transform:scale(.97)}
+.mj-face{width:91%;height:88%;display:grid;place-items:center;text-align:center;position:relative;pointer-events:none}
+.mj-glyph{font-size:clamp(16px,5.25vw,29px);line-height:1.1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.mj-sticker{display:none;position:absolute;inset:0;background-image:url(meme-stickers.png);background-size:200% 200%;background-repeat:no-repeat}
+.mj-board.stickers-ready .mj-face[data-sticker] .mj-sticker{display:block}
+.mj-board.stickers-ready .mj-face[data-sticker] .mj-glyph{visibility:hidden}
+.mj-face[data-sticker="0"] .mj-sticker{background-position:0 0}.mj-face[data-sticker="1"] .mj-sticker{background-position:100% 0}
+.mj-face[data-sticker="2"] .mj-sticker{background-position:0 100%}.mj-face[data-sticker="3"] .mj-sticker{background-position:100% 100%}
+.mj-face[data-sticker]{aspect-ratio:1;width:min(91%,100%);height:auto}
+@keyframes mj-pulse{50%{box-shadow:0 0 0 3px #f8fff0}}
+.mj-status{min-height:42px;margin:12px 3px 8px;color:#625b42;font-size:13px;line-height:1.45;text-align:center;display:grid;place-items:center}
+.mj-status[data-warning=true]{color:#8e5032}
+.mj-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mj-action{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;min-height:53px;padding:5px 2px;background:#fff2d6;border:1px solid #e8d6ac;border-radius:13px;font-size:11px;font-weight:750;color:#6d5737}
+.mj-action span{font-size:20px;line-height:1.3}
+.mj-footer{margin:0 0 14px;text-align:center}.mj-footer p{font-size:12px;margin-top:8px}.mj-footer .wide{margin-top:12px}
+.mj-rules{border:1px solid var(--border);border-radius:16px;background:#fffaf0;padding:12px 15px}
+.mj-rules summary{cursor:pointer;font-size:14px;font-weight:720;color:#745a34}
+.mj-rules p{font-size:13px;line-height:1.5;margin:9px 0 0}
+.mj-victory{position:absolute;inset:7px;z-index:1000;background:#f8f6e5f5;border:1px solid #c5d1af;border-radius:13px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;gap:7px}
+.mj-victory-art{font-size:47px;line-height:1}.mj-victory h2{font-family:Georgia,serif;font-size:29px;letter-spacing:-.7px}.mj-victory p{color:#5d6448;font-size:14px;max-width:260px;line-height:1.4}.mj-victory .primary{flex:0 0 auto;margin-top:6px;padding:10px 24px}
+.game-nav-icon{font-size:24px}
+@media(max-width:350px){.mj-play{padding:9px}.mj-board-frame{padding:12px 4px 9px}.mj-stats span{font-size:10px}.mj-level{font-size:12px}.mj-glyph{font-size:18px}.mj-hero-lemon{flex-basis:52px;height:52px;font-size:33px}.nav{padding-left:6px;padding-right:6px}.nav-item{font-size:11px}}
