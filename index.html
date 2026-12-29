@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <title>Пузико — уютное место для тебя</title>
 <meta name="description" content="Лимончик рядом — чуточку любви в каждом дне.">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 <script>window.OneSignalDeferred = window.OneSignalDeferred || [];</script>
 <script id="onesignalSDK" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
@@ -65,6 +65,14 @@
   <section class="panel"><div class="meal-head"><div class="tile-icon love">✉</div><div><h2>Отправить любовь</h2><p>Создай послание и отправь ссылку в мессенджере.</p></div></div><label for="messageInput">Твои слова</label><textarea id="messageInput" maxlength="400" placeholder="Например, я очень тебя люблю..."></textarea><button class="primary" id="shareBtn">Поделиться посланием ♡</button><p class="hint">В этой версии сообщения передаются ссылкой, не автоматически.</p></section>
 </section>
 <section class="page" id="games">
+  <div id="gameLobby">
+    <div class="section-head"><h1>Игры</h1><p>Птица предлагает устроить перерыв.</p></div>
+    <button class="game-entry game-entry-quiz" id="openQuiz" type="button"><div class="game-entry-text"><span class="game-kicker">КИНО · МУЗЫКА · МУЛЬТФИЛЬМЫ</span><strong>Квизико</strong><span>Билеты, квизы, дуэли вдвоём</span><span class="game-link">Играть →</span></div><div class="game-entry-icon" aria-hidden="true">🎬</div></button>
+    <button class="game-entry game-entry-mahjong" id="openMahjong" type="button"><div class="game-entry-text"><span class="game-kicker">ГОЛОВОЛОМКА</span><strong>Лимонный маджонг</strong><span>Три сложности и звериные плитки</span><span class="game-link">Играть →</span></div><div class="game-entry-icon" aria-hidden="true">🍋</div></button>
+  </div>
+  <div id="mahjongView" class="hidden">
+  <button type="button" class="game-back" data-game-back>‹ Все игры</button>
+
   <div class="section-head mj-heading">
     <div><h1>Лимонный маджонг</h1><p>Собирай пары. Птица наблюдает, но не судит.</p></div>
     <div class="mj-hero-lemon" aria-hidden="true">🍋</div>
@@ -105,6 +113,66 @@
     <p>Выбери две одинаковые плитки. Свободна та, которую ничего не перекрывает сверху и у которой открыт хотя бы один бок — левый или правый.</p>
     <p>Если пары закончились, можно отменить ход или перемешать оставшиеся плитки. Партия и рекорды сохраняются на этом устройстве. Таймер останавливается, когда ты уходишь с экрана игры.</p>
   </details>
+  </div>
+  <div id="quizView" class="hidden">
+    <button class="game-back" id="quizBack" type="button">‹ Все игры</button>
+    <section id="quizCategories" class="quiz-screen">
+      <div class="quiz-hero"><div><h1>Квизико</h1><p>Кирюша против Нюси? Или вместе против Лимончика.</p></div><span aria-hidden="true">🎬</span></div>
+      <button id="quizResume" class="quiz-resume hidden" type="button"><div><strong>Продолжить квиз</strong><span id="quizResumeText"></span></div><span aria-hidden="true">→</span></button>
+      <div class="quiz-summary"><div><strong id="quizBankTotal">—</strong><span>вопросов в базе</span></div><div><strong id="quizSeenTotal">0</strong><span>уже отвечено</span></div></div>
+      <div class="quiz-categories" id="quizCategoryList"></div>
+      <section class="quiz-pack-panel" aria-labelledby="quizPackTitle">
+        <div class="quiz-pack-head"><span aria-hidden="true">🎞️</span><div><h2 id="quizPackTitle">Медиапакеты</h2><p>Кадры хранятся только на этом устройстве.</p></div></div>
+        <div id="quizPackList"></div>
+        <input id="quizPackFile" type="file" accept=".json,application/json" class="hidden" aria-label="Выбрать медиапакет">
+        <button id="quizPackImport" type="button" class="secondary wide">＋ Импорт медиапакета</button>
+        <p id="quizPackStatus" class="hint" role="status" aria-live="polite">Проверяем локальную коллекцию…</p>
+      </section>
+    </section>
+    <section id="quizTickets" class="quiz-screen hidden">
+      <div class="section-head quiz-subhead"><h1 id="quizCategoryTitle"></h1><p>Выбери тематический билет.</p></div>
+      <div class="quiz-tickets" id="quizTicketList"></div>
+    </section>
+    <section id="quizSetup" class="quiz-screen hidden">
+      <div class="section-head quiz-subhead"><p id="quizSetupCategory" class="small-label"></p><h1 id="quizTicketTitle"></h1><p id="quizTicketDescription"></p></div>
+      <div class="quiz-panel">
+        <h2>Сложность</h2>
+        <div class="quiz-choices" id="quizLevels"></div>
+        <h2>Количество вопросов</h2>
+        <div class="quiz-lengths" id="quizLengths"></div>
+        <p id="quizAvailability" class="hint"></p>
+        <h2>Как играем?</h2>
+        <div class="quiz-choices" id="quizModes">
+          <button type="button" class="quiz-option" data-qmode="solo"><strong>👤 Соло</strong><span>Играешь одна</span></button>
+          <button type="button" class="quiz-option" data-qmode="duel"><strong>⚔️ Дуэль</strong><span>Отвечаете по очереди</span></button>
+          <button type="button" class="quiz-option" data-qmode="team"><strong>🤝 Вместе</strong><span>Общий счёт</span></button>
+        </div>
+        <button type="button" id="quizStart" class="primary quiz-start">Начать квиз →</button>
+      </div>
+    </section>
+    <section id="quizPlay" class="quiz-screen hidden">
+      <div class="quiz-play-head"><div><span class="small-label" id="quizFormat"></span><h2 id="quizRoundLabel">Вопрос 1</h2></div><div class="quiz-score" id="quizScore">0</div></div>
+      <div class="quiz-progress-track"><div id="quizProgress"></div></div>
+      <div class="quiz-turn" id="quizTurn"></div>
+      <div class="quiz-question-card">
+        <div class="quiz-rebus hidden" id="quizEmoji" aria-label="Ребус"></div>
+        <div class="quiz-media hidden" id="quizMedia"></div>
+        <h2 id="quizQuestion"></h2>
+      </div>
+      <div id="quizAnswers" class="quiz-answers"></div>
+      <div id="quizFeedback" class="quiz-feedback hidden" role="status" aria-live="polite">
+        <strong id="quizFeedbackTitle"></strong><p id="quizExplanation"></p>
+        <button class="primary wide" id="quizNext" type="button">Следующий вопрос →</button>
+      </div>
+    </section>
+    <section id="quizResult" class="quiz-screen hidden">
+      <div class="quiz-result"><div class="quiz-trophy">🏆</div><h1 id="quizResultTitle">Квиз пройден!</h1><p id="quizResultSubtitle"></p><strong id="quizResultScore"></strong><p id="quizResultComment"></p></div>
+      <div class="quiz-review hidden" id="quizReview"><h2>Разбор ответов</h2><div id="quizReviewList"></div></div>
+      <button type="button" id="quizReviewToggle" class="secondary wide">Посмотреть ответы</button>
+      <button type="button" id="quizAgain" class="primary quiz-start">Ещё билет</button>
+      <button type="button" id="quizResultHome" class="secondary wide">К категориям</button>
+    </section>
+  </div>
 </section>
 <section class="page" id="settings">
   <div class="section-head"><div class="eyebrow">Всё в твоём ритме</div><h1>Настройки</h1><p>Пусть забота будет приятной, а не навязчивой.</p></div>
@@ -135,7 +203,11 @@
 </div>
 <div class="modal-backdrop hidden" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="Закрыть">×</button><div class="modal-emoji" id="modalEmoji"></div><h2 id="modalTitle"></h2><p id="modalText"></p><button class="primary" id="modalOk">Обнимаю ♡</button></section></div>
 <div class="toast hidden" role="status" id="toast"></div>
-<script src="app.js?v=5"></script>
-<script src="mahjong.js?v=5" defer></script>
+<script src="app.js?v=7"></script>
+<script src="mahjong.js?v=7" defer></script>
+<script src="quiz-data.js?v=7" defer></script>
+<script src="quiz-core.js?v=7" defer></script>
+<script src="quiz-media.js?v=7" defer></script>
+<script src="quiz.js?v=7" defer></script>
 </body>
 </html>

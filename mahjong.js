@@ -197,7 +197,7 @@ function updateClock(){
  const now=Date.now();
  if(clockRunning)game.elapsed+=Math.min(3,Math.max(0,(now-lastTick)/1000));
  lastTick=now;
- clockRunning=page.classList.contains('active')&&document.visibilityState==='visible'&&!isWon(game);
+ clockRunning=page.classList.contains('active')&&!$('mahjongView')?.classList.contains('hidden')&&document.visibilityState==='visible'&&!isWon(game);
  $('mjTime').textContent=formatTime(game.elapsed);
  const second=Math.floor(game.elapsed);
  if(second!==lastSavedSecond&&second%5===0){lastSavedSecond=second;persist()}
@@ -298,7 +298,7 @@ function begin(level,confirmReset=true){
  if(confirmReset&&!isWon(game)&&game.history.length&&!window.confirm('Начать новую партию? Текущая раскладка не сохранится.'))return;
  updateClock();
  game=makeGame(level);selected=null;highlight=[];newRecord=false;lastSavedSecond=-1;
- lastTick=Date.now();clockRunning=page.classList.contains('active')&&document.visibilityState==='visible';
+ lastTick=Date.now();clockRunning=page.classList.contains('active')&&!$('mahjongView')?.classList.contains('hidden')&&document.visibilityState==='visible';
  setNotice('Лимончик готов к интеллектуальной движухе.');
  createBoard();persist();
 }
@@ -329,6 +329,7 @@ sprite.onload=()=>{stickerLoaded=true;board.classList.add('stickers-ready')};
 sprite.src='meme-stickers.png';
 for(const button of document.querySelectorAll('.nav-item, #settingsTop, .brand'))button.addEventListener('click',()=>{updateClock();persist()});
 document.addEventListener('visibilitychange',()=>{updateClock();persist()});
+document.addEventListener('puziko:gameview',()=>{updateClock();persist()});
 window.addEventListener('pagehide',()=>{updateClock();clockRunning=false;persist()});
 window.addEventListener('pageshow',updateClock);
 setInterval(updateClock,1000);
