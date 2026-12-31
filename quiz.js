@@ -89,7 +89,7 @@ $('openQuiz').addEventListener('click',()=>{
  if(!quizOpen)return;
  renderCategories();
 });
-$('quizResume').addEventListener('click',()=>{if(session&&!session.done){switchScreen('play');renderQuestion()}});
+$('quizResume').addEventListener('click',()=>{if(session&&!session.done){session.deck=Q.refreshDeck(session.deck,session.responses.length);persist();switchScreen('play');renderQuestion()}});
 function renderTickets(){
  switchScreen('tickets');
  const cat=Q.CATEGORY.find(c=>c.id===category);$('quizCategoryTitle').textContent=cat.title;

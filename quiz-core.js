@@ -16,15 +16,144 @@ const favorite=['Квентин Тарантино','Гай Ричи','Дэви�
 const byKind=r=>r.kind==='classical'?'music':r.kind;
 const workId=r=>r.kind+':'+hash(r.title+'|'+(r.artist||r.year));
 const sectionLabel={film:'фильм',series:'сериал',animation:'мультфильм'};
+// Explicit cast pools for the current catalogue. Unclassified people are never
+// used as filler: new actors must be added intentionally, not guessed by name.
+const actorGroups=new Map([
+ ...[
+  "Агния Кузнецова","Аида Тумутова","Айо Эдебири","Ана де Армас","Аня Тейлор-Джой","Аня Чалотра","Аулии Кравальо",
+  "Бонни Хант","Бритт Лауэр","Гвинет Пэлтроу","Гленн Клоуз","Дакота Фэннинг","Деми Мур","Дженна Ортега",
+  "Дженнифер Энистон","Джессика Честейн","Джина Дэвис","Джиннифер Гудвин","Джоан Аллен","Джоди Фостер","Джулия Робертс",
+  "Дрю Бэрримор","Дэйви Чейз","Зендея","Зои Белл","Зои Салдана","Идина Мензел","Изабелла Росселлини",
+  "Ингеборга Дапкунайте","Кара Хэйуорд","Каролина Айххорн","Кая Скоделарио","Кейт Уинслет","Кристен Белл","Кэмерон Диас",
+  "Кэри Маллиган","Кэрри-Энн Мосс","Кэтрин Зета-Джонс","Кэтрин О’Хара","Лиза Эдельстайн","Лили Джеймс","Линда Хэмилтон",
+  "Лора Дерн","Лора Линни","Лора Хэрринг","Лори Петти","Люси Лью","Магда Шубански","Майки Мэдисон",
+  "Маргарет Куолли","Марго Робби","Милли Бобби Браун","Минг-На Вэнь","Минни Драйвер","Мишель Йео","Мэнди Мур",
+  "Мэри Элизабет Уинстэд","Наоми Аки","Наоми Уоттс","Натали Портман","Николетта Браски","Николь Кидман","Нуми Рапас",
+  "Одри Тоту","Оливия Колман","Оливия Кук","Патриция Аркетт","Пейдж О’Хара","Пэм Гриер","Ребекка Фергюсон",
+  "Рената Литвинова","Риз Уизерспун","Робин Райт","Розали Чан","Розамунд Пайк","Рэй Сихорн","Салли Хокинс",
+  "Сандра О","Сигурни Уивер","Сисси Спейсек","Скарлетт Йоханссон","Стефани Беатрис","Сьюзен Сарандон","Тери Хэтчер",
+  "Тина Фей","Ума Турман","Урсула Корберо","Филлис Смит","Франческа Аннис","Фрэнсис Макдорманд","Хейли Стайнфелд",
+  "Хелен Хант","Холли Хантер","Шарлиз Терон","Шелли Дюваль","Шерил Ли","Шэрон Стоун","Эванджелин Лилли",
+  "Элисса Найт","Элла Пернелл","Эллен Дедженерес","Эми Адамс","Эми Полер","Эмили Блант","Эмили Уотсон",
+  "Эмилия Кларк","Эмма Майерс","Эмма Стоун","Эмма Уотсон","Энди Макдауэлл","Энн Хэтэуэй",
+ ].map(n=>[n,'f']),
+ ...[
+  "Аарон Пол","Адам Скотт","Алан Рикман","Александр Мосин","Александр Яценко","Алексей Панин","Алексей Полуян",
+  "Алексей Чадов","Алешандри Родригис","Аль Пачино","Альберт Брукс","Альваро Морте","Арми Хаммер","Арнольд Шварценеггер",
+  "Бен Аффлек","Бен Бёртт","Бен Кингсли","Бен Стиллер","Бенедикт Камбербэтч","Билл Мюррей","Билл Пуллман",
+  "Билли Кристал","Боб Оденкёрк","Боб Хоскинс","Брайан Кокс","Брайан Крэнстон","Брэд Питт","Брюс Уиллис",
+  "Вагнер Моура","Вигго Мортенсен","Виктор Сухоруков","Винсент Д’Онофрио","Вуди Харрельсон","Гай Пирс","Гаэль Гарсиа Берналь",
+  "Генри Кавилл","Генри Томас","Дар Салим","Дастин Хоффман","Дж. К. Симмонс","Джанкарло Эспозито","Джаред Гилман",
+  "Джаред Харрис","Джей Барушель","Джейк Джилленхол","Джейк Джонсон","Джейми Фокс","Джеймс Кромвелл","Джеймс Эрл Джонс",
+  "Джейсон Бейтман","Джейсон Джеймс Рихтер","Джейсон Сигел","Джейсон Стейтем","Джейсон Флеминг","Джейсон Шварцман","Джек Блэк",
+  "Джек Куэйд","Джек Николсон","Джерард Батлер","Джереми Айронс","Джереми Аллен Уайт","Джереми Ирвин","Джереми Реннер",
+  "Джереми Стронг","Джесси Айзенберг","Джефф Бриджес","Джефф Дэниелс","Джим Керри","Джим Парсонс","Джин Хэкмен",
+  "Джо Пеши","Джозеф Гордон-Левитт","Джон Войт","Джон Гудман","Джон Гудмен","Джон Дэвид Вашингтон","Джон Красински",
+  "Джон Легуизамо","Джон Траволта","Джон Хёрт","Джона Хилл","Джонни Галэки","Джонни Депп","Джордан Нагаи",
+  "Джордж Клуни","Джош Бролин","Джош Рэднор","Джуд Лоу","Дмитрий Дюжев","Дуэйн Джонсон","Дэвид Кэррадайн",
+  "Дэмсон Идрис","Дэниел Крейг","Дэниел Рэдклифф","Закари Ливай","Ирфан Хан","Итан Хоук","Иэн Келли",
+  "Иэн Маккеллен","Кайл Маклахлен","Карл Урбан","Карл Уэзерс","Ке Хюи Куан","Киану Ривз","Киллиан Мёрфи",
+  "Ким Сан-гён","Кит Харингтон","Космо Джарвис","Крейг Т. Нельсон","Крис Рок","Крис Сандерс","Крис Сарандон",
+  "Кристиан Бэйл","Кристиан Слейтер","Кристоф Вальц","Кристофер Ллойд","Курт Рассел","Леандру Фирмину","Леонардо Ди Каприо",
+  "Леонид Бичевин","Ли Джон-джэ","Лиам Нисон","Лоренс Фишбёрн","Лу Романо","Луис Хофман","Майк Майерс",
+  "Майкл Б. Джордан","Майкл Бин","Майкл Джей Фокс","Майкл Кларк Дункан","Майкл Сера","Майкл Фассбендер","Майлз Теллер",
+  "Маколей Калкин","Марк Руффало","Марк Эйдельштейн","Мартин Фримен","Матьё Кассовиц","Мена Массуд","Микаэл Нюквист",
+  "Михаил Скрябин","Морган Фримен","Мэтт Деймон","Мэтт Смит","Мэттью Бродерик","Мэттью Макконахи","Мэттью Модайн",
+  "Мэттью Фокс","Ник Фрост","Николас Кейдж","Нил Патрик Харрис","Норман Ридус","Олег Гаркуша","Омар Си",
+  "Орландо Блум","Осси Дэвис","Оуэн Уилсон","Пак Хэ-су","Паттон Освальт","Педро Паскаль","Пол Андерсон",
+  "Пэдди Консидайн","Райан Гослинг","Рами Малек","Рассел Кроу","Ричард Гир","Ричард Фарнсуорт","Робби Бенсон",
+  "Роберт Дауни — младший","Роберт Де Ниро","Роберт Паттинсон","Роберто Бениньи","Робин Уильямс","Рутгер Хауэр","Рэй Лиотта",
+  "Рэй Романо","Рэй Уайз","Рэйф Файнс","Саймон Пегг","Сергей Бодров — младший","Сергей Маковецкий","Скотт Уайнгер",
+  "Сон Кан-хо","Стеллан Скарсгард","Стив Карелл","Сурадж Шарма","Сэм Нилл","Сэм Уортингтон","Сэмюэл Л. Джексон",
+  "Тай Шеридан","Тео Джеймс","Тим Аллен","Тим Роббинс","Тим Рот","Тимоти Шаламе","Том Круз",
+  "Том Уилкинсон","Том Харди","Том Хэнкс","Томас Броди-Сангстер","Тони Голдуин","Тони Револори","Уилл Смит",
+  "Уилл Феррелл","Уильям Х. Мэйси","Уолтон Гоггинс","Финн Вулфхард","Финн Уайтхед","Франсуа Клюзе","Хавьер Бардем",
+  "Харви Кейтель","Харрисон Форд","Хироюки Санада","Хит Леджер","Хоакин Феникс","Холт Маккэллани","Хью Бонневилль",
+  "Хью Джекман","Хью Лори","Хьюго Уивинг","Чарли Ханнэм","Чарльз Гродин","Чхве Мин-сик","Чхве У-щик",
+  "Шамеик Мур","Эд Аснер","Эдвард Нортон","Эдди Мерфи","Элайджа Вуд","Эндрю Гарфилд","Эндрю Линкольн",
+  "Энсел Элгорт","Энтони Гонсалес","Энтони Хопкинс","Ю Джи-тхэ",
+ ].map(n=>[n,'m'])
+]);
+const actorGroup=n=>actorGroups.get(n)||null;
+// A and B are cast credits, not guaranteed to match the named character.
+const roleActorOverrides={
+ 'film-49':'Линда Хэмилтон',
+ 'film-51':'Линда Хэмилтон',
+ 'film-71':'Розамунд Пайк',
+ 'series-4':'Мэтт Смит',
+ 'series-12':'Джим Парсонс'
+};
+const actorFor=r=>roleActorOverrides[r.id]||r.a;
+const animeRoles={
+ 'animation-32':'f','animation-33':'f','animation-34':'f',
+ 'animation-35':'m','animation-36':'f','animation-37':'f','animation-38':'m'
+};
+const roleGroup=r=>animeRoles[r.id]||actorGroup(actorFor(r));
+const canonicalActor=n=>n==='Джон Гудмен'?'Джон Гудман':n;
+const quote=n=>'«'+String(n).replace(/«/g,'„').replace(/»/g,'“')+'»';
+const workType=r=>r.kind==='series'?'сериале':r.kind==='animation'?'мультфильме':'фильме';
+const market=r=>has(r,'russian')?'ru':(['film-102','film-103','film-104','series-16'].includes(r.id)?'kr':'other');
+function rankFor(r,x){
+ return (r.kind===x.kind?8:0)+(market(r)===market(x)?12:0)+
+  Math.max(0,8-Math.abs(r.year-x.year)*.5)+(r.tags?.filter(t=>t!=='russian'&&x.tags?.includes(t)).length||0)*4;
+}
+function rankedChoices(entries,seed,canonical=x=>x){
+ const seen=new Set(),distinct=[];
+ // Subtle deterministic jitter breaks ties; choose among the closest candidates only.
+ const rnd=seeded(seed);
+ const ranked=entries.map(e=>({...e,score:e.score+rnd()*2})).sort((a,b)=>b.score-a.score);
+ for(const e of ranked){const k=canonical(e.value);if(seen.has(k))continue;seen.add(k);distinct.push(e)}
+ return shuffle(distinct.slice(0,6),seeded(seed+'-pick')).slice(0,3).map(e=>e.value);
+}
+// These are former child cast credits; don't pit them against obvious adult
+// roles in the same early period. If the pool is too small, keep same-group
+// names rather than fabricate a new credit.
+const youngCreditUntil={
+ 'Дрю Бэрримор':1990,'Генри Томас':1990,'Маколей Калкин':1998,
+ 'Дэниел Рэдклифф':2008,'Эмма Уотсон':2008,'Джейсон Джеймс Рихтер':1998,
+ 'Джаред Гилман':2018,'Кара Хэйуорд':2018,'Милли Бобби Браун':2021,
+ 'Финн Вулфхард':2021,'Дэйви Чейз':2009,'Джордан Нагаи':2015,
+ 'Энтони Гонсалес':2023
+};
+function actorChoices(r,answer,variant){
+ const group=actorGroup(answer);
+ if(!group)return [];
+ // Explicit same-era alternatives for the example with multiple generations of cast.
+ if(r.id==='film-135')return variant==='cast'?
+  ['Наоми Уоттс','Николь Кидман','Шарлиз Терон']:
+  ['Эми Адамс','Лора Дерн','Джулия Робертс'];
+ const excluded=new Set([r.a,r.b,answer].map(canonicalActor));
+ const credits=cinema.filter(x=>(r.kind==='animation')===(x.kind==='animation'))
+  .flatMap(x=>[x.a,x.b].filter(n=>n&&actorGroup(n)===group&&!excluded.has(canonicalActor(n)))
+   .map(n=>({value:canonicalActor(n),score:rankFor(r,x),market:market(x),year:x.year})));
+ // Where possible, retain the original cinema market (for example Russian or Korean).
+ const sameMarket=credits.filter(x=>x.market===market(r));
+ let selected=r.kind!=='animation'&&market(r)!=='other'&&new Set(sameMarket.map(x=>x.value)).size>=3?sameMarket:credits;
+ const answerYoung=!!youngCreditUntil[answer]&&r.year<=youngCreditUntil[answer];
+ const agePeers=selected.filter(x=>answerYoung=== (!!youngCreditUntil[x.value]&&r.year<=youngCreditUntil[x.value]));
+ if(new Set(agePeers.map(x=>x.value)).size>=3)selected=agePeers;
+ const near=selected.filter(x=>Math.abs(x.year-r.year)<=10);
+ if(new Set(near.map(x=>x.value)).size>=3)selected=near;
+ return rankedChoices(selected,workId(r)+'-'+variant,canonicalActor);
+}
+function characterChoices(r,family){
+ const group=roleGroup(r);
+ if(!group)return [];
+ const others=family.filter(x=>x!==r&&x.role&&x.role!==r.role&&x.clue!==r.clue&&roleGroup(x)===group)
+  .map(x=>({value:x.role,score:rankFor(r,x)}));
+ return rankedChoices(others,workId(r)+'-role');
+}
+
 const BANK=[],keys=new Set();
 let localQuestions=[];
 function setLocalQuestions(questions){localQuestions=Array.isArray(questions)?questions.slice():[];}
 let built=false;
-function add(r,code,level,format,prompt,answer,wrong,explanation,extra={}){
+function add(r,code,level,format,prompt,answer,wrong,explanation,extra={},legacy=null){
  answer=String(answer||'').trim();if(!answer)return;
  const pool=unique(wrong.map(x=>String(x||'').trim())).filter(x=>x.toLowerCase()!==answer.toLowerCase());
  if(pool.length<3)return;
- const key=prompt+'|'+answer;if(keys.has(key))return;keys.add(key);
+ // Preserve IDs and deduplication from v7 when wording or a wrong key is corrected.
+ const key=legacy?legacy.prompt+'|'+legacy.answer:prompt+'|'+answer;if(keys.has(key))return;keys.add(key);
  const id=byKind(r)+'-'+hash(code+'|'+key);
  const distractors=shuffle(pool,seeded(id)).slice(0,3);
  BANK.push({id,work:workId(r),section:byKind(r),tags:r.tags||[],year:r.year,director:r.director||'',level,format,prompt,answer,distractors,explanation,...extra});
@@ -49,17 +178,28 @@ for(const r of cinema){
  }
  if(r.director){
   add(r,'director',2,'Режиссёры','Кто указан как режиссёр или режиссёрская команда «'+r.title+'» ('+r.year+')?',r.director,other(r,family,'director',x=>x.director===r.director||x.director.includes(r.director)||r.director.includes(x.director)),desc);
-  add(r,'directorfilm',3,'Фильмография','Какую из этих картин снял(и) '+r.director+'?',r.title,other(r,family,'title',x=>!x.director||x.director===r.director||x.director.includes(r.director)||r.director.includes(x.director)),desc);
+  add(r,'directorfilm',3,'Фильмография','Какая из этих картин входит в фильмографию?\nРежиссура: '+r.director+'.',r.title,other(r,family,'title',x=>!x.director||x.director===r.director||x.director.includes(r.director)||r.director.includes(x.director)),desc,{}, {prompt:'Какую из этих картин снял(и) '+r.director+'?',answer:r.title});
  }
  if(r.role){
-  if(r.clue)add(r,'cluerole',3,'Детали сюжета','Кто из перечисленных персонажей появляется в произведении по этому сюжету?\n'+r.clue,r.role,other(r,family,'role',x=>x.clue===r.clue),desc);
-  add(r,'character',2,'Персонажи','В каком произведении '+r.year+' года есть персонаж '+r.role+'?',r.title,other(r,family,'title',x=>x.role===r.role),desc);
-  if(r.a) add(r,'actor',3,r.kind==='animation'?'Оригинальная озвучка':'Актёры',(r.kind==='animation'?'Кто озвучил персонажа в оригинальной версии':'Кто сыграл персонажа')+' «'+r.role+'» в произведении '+r.year+' года?',r.a,other(r,family,'a',x=>[r.a,r.b].includes(x.a)),r.a+' — '+r.role+' в «'+r.title+'».');
+  const performer=actorFor(r),roleDesc=r.role+(performer?' — '+performer:'')+' · '+quote(r.title)+' ('+r.year+').';
+  if(r.clue)add(r,'cluerole',3,'Детали сюжета','Кто из перечисленных персонажей появляется в произведении по этому сюжету?\n'+r.clue,r.role,characterChoices(r,family),roleDesc);
+  add(r,'character',2,'Персонажи','В каком '+workType(r)+' '+r.year+' года есть персонаж '+quote(r.role)+'?',r.title,other(r,family,'title',x=>x.role===r.role),roleDesc,{}, {prompt:'В каком произведении '+r.year+' года есть персонаж '+r.role+'?',answer:r.title});
+  if(performer){
+   const oldHard=(r.kind==='animation'?'Кто озвучил персонажа в оригинальной версии':'Кто сыграл персонажа')+' «'+r.role+'» в произведении '+r.year+' года?';
+   const hard=(r.kind==='animation'?'Кто озвучил этого персонажа в оригинальной версии мультфильма':'Кто исполнил эту роль в '+workType(r))+' '+r.year+' года?\nПерсонаж: '+r.role+'.';
+   // Voice acting can differ from singing/child portrayals; use the recorded credited role.
+   add(r,'actor',3,r.kind==='animation'?'Оригинальная озвучка':'Актёры',hard,performer,actorChoices(r,performer,'actor'),roleDesc,{}, {prompt:oldHard,answer:r.a});
+  }
  }
  // Avoid contradictory alternate premiere dates for a handful of titles.
  if(!['Джентльмены','V — значит вендетта'].includes(r.title))
   add(r,'year',3,'Год выпуска',(r.kind==='series'?'В каком году стартовал сериал':'Каков год выпуска')+' «'+r.title+'»?',String(r.year),yearOptions(r.year).map(String),desc);
- if(r.a&&r.role) add(r,'cast',1,r.kind==='animation'?'Озвучка':'Кто снимался?',(r.kind==='animation'?'Кто озвучил в оригинале':'Кто сыграл')+' «'+r.role+'» в «'+r.title+'»?',r.a,other(r,family,'a',x=>[r.a,r.b].includes(x.a)),r.a+' — '+r.role+' в «'+r.title+'».');
+ if(actorFor(r)&&r.role){
+  const performer=actorFor(r);
+  const oldPrompt=(r.kind==='animation'?'Кто озвучил в оригинале':'Кто сыграл')+' «'+r.role+'» в «'+r.title+'»?';
+  const prompt=(r.kind==='animation'?'Кто озвучил персонажа':'Кто исполнил роль персонажа')+' '+quote(r.role)+' в '+workType(r)+' '+quote(r.title)+(r.kind==='animation'?' (оригинальная озвучка)':'')+'?';
+  add(r,'cast',1,r.kind==='animation'?'Озвучка':'Кто снимался?',prompt,performer,actorChoices(r,performer,'cast'),r.role+' — '+performer+' · '+quote(r.title)+' ('+r.year+').',{}, {prompt:oldPrompt,answer:r.a});
+ }
  // Easy era question is only used as a fallback for thin tickets.
  if(r.year) add(r,'decade',1,'Эпохи','В каком десятилетии '+(r.kind==='series'?'появился сериал':'вышел фильм')+' «'+r.title+'»?',Math.floor(r.year/10)*10+'-е',['1980-е','1990-е','2000-е','2010-е','2020-е'],desc);
 }
@@ -75,10 +215,11 @@ for(const r of music){
  const parenthetical=r.album?' (альбом «'+r.album+'»)':' (известная версия '+r.year+' года)';
  add(r,'artist',1,'Угадай исполнителя','Кто записал «'+r.title+'»'+parenthetical+'?',r.artist,similarArtists,desc);
  // A different recording of a song can have covers; anchor the answer to artist.
- add(r,'track',2,'Песни и исполнители','Какой из этих треков записал(а) '+r.artist+(r.album?' (альбом «'+r.album+'»)':' ('+r.year+')')+'?',r.title,other(r,family,'title',x=>x.artist===r.artist),desc);
+ const oldTrack='Какой из этих треков записал(а) '+r.artist+(r.album?' (альбом «'+r.album+'»)':' ('+r.year+')')+'?';
+ add(r,'track',2,'Песни и исполнители','Какой из этих треков записан этим исполнителем?\n'+r.artist+(r.album?' · альбом '+quote(r.album):' · '+r.year),r.title,other(r,family,'title',x=>x.artist===r.artist),desc,{}, {prompt:oldTrack,answer:r.title});
  if(r.album){
   add(r,'albumArtist',1,'Угадай по альбому','Кто выпустил альбом «'+r.album+'» ('+r.year+')?',r.artist,similarArtists,r.artist+' — «'+r.album+'», '+r.year+'.');
-  add(r,'album',2,'Альбомы','На каком из этих альбомов '+r.artist+' есть «'+r.title+'»?',r.album,(unique(family.filter(x=>x.artist===r.artist&&x.album&&x.album!==r.album).map(x=>x.album)).length>=3?unique(family.filter(x=>x.artist===r.artist&&x.album&&x.album!==r.album).map(x=>x.album)):other(r,family,'album',x=>x.album===r.album||x.artist===r.artist)),desc);
+  add(r,'album',2,'Альбомы','На каком из этих альбомов есть '+quote(r.title)+'?\nИсполнитель: '+r.artist+'.',r.album,(unique(family.filter(x=>x.artist===r.artist&&x.album&&x.album!==r.album).map(x=>x.album)).length>=3?unique(family.filter(x=>x.artist===r.artist&&x.album&&x.album!==r.album).map(x=>x.album)):other(r,family,'album',x=>x.album===r.album||x.artist===r.artist)),desc,{}, {prompt:'На каком из этих альбомов '+r.artist+' есть «'+r.title+'»?',answer:r.album});
   add(r,'albumTrack',3,'Трек-лист','Какой трек вошёл в альбом «'+r.album+'» ('+r.artist+')?',r.title,other(r,family,'title',x=>x.artist===r.artist||x.album===r.album),desc);
   if(!has(r,'russian'))add(r,'albumYear',3,'Хронология музыки','В каком году вышел альбом «'+r.album+'» ('+r.artist+')?',String(r.year),yearOptions(r.year).map(String),r.artist+' — «'+r.album+'», '+r.year+'.');
  }
@@ -191,7 +332,8 @@ function buildDeck(category,ticketId,level,count,seen=[],rng=Math.random){
   let best=-1,score=Infinity;
   for(let i=0;i<remaining.length;i++){
    const q=remaining[i];if(used.has(q.id))continue;
-   const rank=(seenSet.has(q.id)?1000:0)+(works.has(q.work)?20:0)+(prompts.has(q.prompt)?25:0)+(counts[q.format]||0)*4;
+   // Prefer an unseen question and a different work before balancing formats.
+   const rank=(seenSet.has(q.id)?100000:0)+(works.has(q.work)?1000:0)+(prompts.has(q.prompt)?25:0)+(counts[q.format]||0)*4;
    if(rank<score){score=rank;best=i}
   }
   if(best<0)break;
@@ -200,6 +342,19 @@ function buildDeck(category,ticketId,level,count,seen=[],rng=Math.random){
  // Interleave formats to keep every ticket varied rather than asking all years in a row.
  return chosen.map(q=>({...q,options:shuffle([q.answer,...q.distractors],rng)}));
 }
-const api={get BANK(){ensureBank();return [...BANK,...localQuestions]},setLocalQuestions,CATEGORY,tickets,available,pool,buildDeck,shuffle};
+function refreshDeck(deck,answeredCount){
+ ensureBank();
+ const bank=new Map(BANK.map(q=>[q.id,q]));
+ return deck.map((old,i)=>{
+  if(i<answeredCount||old.media)return old;
+  const next=bank.get(old.id);
+  if(!next)return old;
+  const choices=[next.answer,...next.distractors];
+  const sameChoices=old.options.length===4&&choices.every(c=>old.options.includes(c));
+  if(old.prompt===next.prompt&&old.answer===next.answer&&old.explanation===next.explanation&&sameChoices)return old;
+  return {...old,...next,options:sameChoices?old.options.slice():shuffle(choices,seeded(old.id+'-v8'))};
+ });
+}
+const api={get BANK(){ensureBank();return [...BANK,...localQuestions]},setLocalQuestions,CATEGORY,tickets,available,pool,buildDeck,shuffle,refreshDeck,actorGroup,roleGroup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PuzikoQuiz=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

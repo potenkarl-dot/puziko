@@ -2,10 +2,10 @@
  * this code handles only the app's offline cache. Do not register another SW. */
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 
-const PUZIKO_CACHE = 'puziko-v7-media';
+const PUZIKO_CACHE = 'puziko-v8-quiz-polish';
 const PUZIKO_BASE = new URL('/puziko/', self.location.origin);
 // The shell is installed atomically. Missing images must never block push.
-const PUZIKO_CORE = ['', 'index.html', 'style.css?v=7', 'app.js?v=7', 'mahjong.js?v=7', 'quiz-data.js?v=7', 'quiz-core.js?v=7', 'quiz-media.js?v=7', 'quiz.js?v=7', 'manifest.webmanifest']
+const PUZIKO_CORE = ['', 'index.html', 'style.css?v=8', 'app.js?v=8', 'mahjong.js?v=8', 'quiz-data.js?v=8', 'quiz-core.js?v=8', 'quiz-media.js?v=8', 'quiz.js?v=8', 'manifest.webmanifest']
   .map(path => new URL(path, PUZIKO_BASE).href);
 const PUZIKO_OPTIONAL = ['bird.png', 'icon.png', 'icon-192.png', 'meme-stickers.png']
   .map(path => new URL(path, PUZIKO_BASE).href);
